@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0b1017" />
+  <script>
+    try {
+      const storedTheme = localStorage.getItem('vbs-theme');
+      document.documentElement.dataset.theme = storedTheme === 'light' || storedTheme === 'dark'
+        ? storedTheme
+        : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    } catch {
+      document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+  </script>
+  <link rel="icon" href="/favicon-64.png" type="image/png" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&amp;family=DM+Sans:wght@300;400;500;600&amp;family=DM+Mono:wght@400;500&amp;display=swap" />
+  <link rel="stylesheet" href="/style.css" />
+  <title>Page Not Found | Vishwas BS</title>
+</head>
+<body>
+  <main class="not-found">
+    <p class="section-label">404</p>
+    <h1 class="display-lg">Page not found</h1>
+    <p>The page you’re looking for doesn’t exist.</p>
+    <a class="btn btn-primary" href="/">Back to portfolio</a>
+  </main>
+</body>
+</html>

@@ -172,7 +172,7 @@ function animateCounter(element) {
 
 function animateHeroText() {
   const heroName = document.querySelector('.hero-name');
-  if (!heroName || motionQuery.matches) return;
+  if (!heroName || motionQuery.matches || pointerQuery.matches) return;
 
   const target = heroName.querySelector('a') || heroName;
   const text = target.textContent.trim();
@@ -342,16 +342,103 @@ function initSectionObserver() {
 }
 
 function initCardSpotlights() {
-  if (pointerQuery.matches) return;
+  if (pointerQuery.matches || motionQuery.matches) return;
 
-  document.querySelectorAll('.stat-card, .card-3d').forEach((card) => {
+  document.querySelectorAll('.impact-card, .cert-card, .edu-card, .stat-card').forEach((card) => {
+    let pointerX = 0;
+    let pointerY = 0;
+    let tiltFrame = null;
+
+    card.addEventListener('mouseenter', () => {
+      if (!motionQuery.matches && !pointerQuery.matches) card.classList.add('is-tilting');
+    });
+
     card.addEventListener('mousemove', (event) => {
-      const rect = card.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      card.style.setProperty('--mouse-x', `${(x / rect.width) * 100}%`);
-      card.style.setProperty('--mouse-y', `${(y / rect.height) * 100}%`);
+      if (motionQuery.matches || pointerQuery.matches) return;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (tiltFrame) return;
+
+      tiltFrame = requestAnimationFrame(() => {
+        tiltFrame = null;
+        if (motionQuery.matches || pointerQuery.matches) return;
+        const rect = card.getBoundingClientRect();
+        const x = pointerX - rect.left;
+        const y = pointerY - rect.top;
+        const normalizedX = x / rect.width;
+        const normalizedY = y / rect.height;
+        card.style.setProperty('--tilt-x', `${(0.5 - normalizedY) * 12}deg`);
+        card.style.setProperty('--tilt-y', `${(normalizedX - 0.5) * 12}deg`);
+        card.style.setProperty('--mouse-x', `${normalizedX * 100}%`);
+        card.style.setProperty('--mouse-y', `${normalizedY * 100}%`);
+      });
     }, { passive: true });
+
+    card.addEventListener('mouseleave', () => {
+      card.classList.remove('is-tilting');
+      card.style.removeProperty('--tilt-x');
+      card.style.removeProperty('--tilt-y');
+    });
+  });
+}
+
+function initHeroOrbit() {
+  const hero = document.getElementById('hero');
+  const orbit = document.querySelector('.hero-orbit');
+  if (!hero || !orbit || !('IntersectionObserver' in window)) {
+    orbit?.classList.remove('is-paused');
+    return;
+  }
+
+  const observer = new IntersectionObserver(([entry]) => {
+    orbit.classList.toggle('is-paused', !entry.isIntersecting);
+  }, { threshold: 0.05 });
+  observer.observe(hero);
+}
+
+function initHeroDepthTilt() {
+  const hero = document.getElementById('hero');
+  const stage = document.querySelector('.hero-stage');
+  if (!hero || !stage || pointerQuery.matches || motionQuery.matches) return;
+
+  let latestX = 0;
+  let latestY = 0;
+  let tiltFrame = null;
+
+  function applyTilt() {
+    tiltFrame = null;
+    if (pointerQuery.matches || motionQuery.matches) return;
+    const rect = hero.getBoundingClientRect();
+    const x = (latestX - rect.left) / rect.width - 0.5;
+    const y = (latestY - rect.top) / rect.height - 0.5;
+    stage.style.setProperty('--rx', `${-y * 20}deg`);
+    stage.style.setProperty('--ry', `${x * 28}deg`);
+  }
+
+  hero.addEventListener('mousemove', (event) => {
+    if (pointerQuery.matches || motionQuery.matches) return;
+    latestX = event.clientX;
+    latestY = event.clientY;
+    if (!tiltFrame) tiltFrame = requestAnimationFrame(applyTilt);
+  }, { passive: true });
+
+  hero.addEventListener('mouseleave', () => {
+    if (tiltFrame) cancelAnimationFrame(tiltFrame);
+    tiltFrame = null;
+    stage.style.setProperty('--rx', '0deg');
+    stage.style.setProperty('--ry', '0deg');
+  });
+
+  addQueryListener(motionQuery, () => {
+    if (!motionQuery.matches) return;
+    stage.style.setProperty('--rx', '0deg');
+    stage.style.setProperty('--ry', '0deg');
+  });
+
+  addQueryListener(pointerQuery, () => {
+    if (!pointerQuery.matches) return;
+    stage.style.setProperty('--rx', '0deg');
+    stage.style.setProperty('--ry', '0deg');
   });
 }
 
@@ -415,6 +502,8 @@ updateScrollProgress();
 initSectionObserver();
 initCounters();
 initCardSpotlights();
+initHeroOrbit();
+initHeroDepthTilt();
 initContactForm();
 
 if (themeToggle) {
