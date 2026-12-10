@@ -298,6 +298,129 @@ function setActiveNav(sectionId) {
       link.removeAttribute('aria-current');
     }
   });
+  updateNavHighlight();
+}
+
+function updateNavHighlight() {
+  const nav = document.querySelector('#navbar');
+  const links = document.querySelector('.nav-links');
+  const indicator = document.querySelector('.nav-highlight');
+  const activeLink = links?.querySelector('a[aria-current="page"]');
+  if (!nav || !links || !indicator || !activeLink || links.offsetParent === null) {
+    indicator?.classList.remove('is-visible');
+    return;
+  }
+
+  const linksRect = links.getBoundingClientRect();
+  const activeRect = activeLink.getBoundingClientRect();
+  const height = activeRect.height + 12;
+  indicator.style.width = `${activeRect.width + 20}px`;
+  indicator.style.height = `${height}px`;
+  indicator.style.transform = `translate3d(${activeRect.left - linksRect.left - 10}px, ${activeRect.top - linksRect.top + (activeRect.height - height) / 2}px, 0)`;
+  indicator.classList.add('is-visible');
+}
+
+function initAppleNav() {
+  let frame = null;
+  const update = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      document.querySelector('#navbar')?.classList.toggle('is-compact', window.scrollY > 40);
+      updateNavHighlight();
+    });
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
+  update();
+}
+
+function initAboutWordLighting() {
+  if (motionQuery.matches) return;
+  const paragraphs = document.querySelectorAll('.about-text p');
+  if (!paragraphs.length) return;
+
+  paragraphs.forEach((paragraph) => {
+    const parts = paragraph.textContent.split(/(\s+)/);
+    const fragment = document.createDocumentFragment();
+    parts.forEach((part) => {
+      if (!part.trim()) {
+        fragment.appendChild(document.createTextNode(part));
+        return;
+      }
+      const word = document.createElement('span');
+      word.className = 'about-word';
+      word.textContent = part;
+      fragment.appendChild(word);
+    });
+    paragraph.replaceChildren(fragment);
+  });
+
+  html.classList.add('word-lighting-enabled');
+  let frame = null;
+  const update = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      const lightLine = window.innerHeight * 0.52;
+      document.querySelectorAll('.about-word').forEach((word) => {
+        word.classList.toggle('is-lit', word.getBoundingClientRect().top <= lightLine);
+      });
+    });
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
+  update();
+}
+
+function initTechDock() {
+  if (pointerQuery.matches || motionQuery.matches) return;
+  const grid = document.querySelector('.tech-grid');
+  if (!grid) return;
+
+  const chips = Array.from(grid.querySelectorAll('.tech-chip'));
+  let pointerX = 0;
+  let pointerY = 0;
+  let frame = null;
+  const reset = () => {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    chips.forEach((chip) => chip.style.setProperty('--dock-scale', '1'));
+  };
+
+  grid.addEventListener('mousemove', (event) => {
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      chips.forEach((chip) => {
+        const rect = chip.getBoundingClientRect();
+        const dx = pointerX - (rect.left + rect.width / 2);
+        const dy = pointerY - (rect.top + rect.height / 2);
+        const distance = Math.hypot(dx, dy);
+        const proximity = Math.max(0, 1 - distance / 140);
+        const scale = 1 + proximity * proximity * 0.35;
+        chip.style.setProperty('--dock-scale', scale.toFixed(3));
+      });
+    });
+  }, { passive: true });
+  grid.addEventListener('mouseleave', reset);
+  window.addEventListener('blur', reset);
+}
+
+function initHeroAurora() {
+  const hero = document.getElementById('hero');
+  const aurora = document.querySelector('.hero-aurora');
+  if (!hero || !aurora || !('IntersectionObserver' in window)) {
+    aurora?.classList.remove('is-paused');
+    return;
+  }
+
+  const observer = new IntersectionObserver(([entry]) => {
+    aurora.classList.toggle('is-paused', !entry.isIntersecting);
+  }, { threshold: 0.05 });
+  observer.observe(hero);
 }
 
 function initSectionObserver() {
@@ -504,6 +627,10 @@ initCounters();
 initCardSpotlights();
 initHeroOrbit();
 initHeroDepthTilt();
+initAppleNav();
+initAboutWordLighting();
+initTechDock();
+initHeroAurora();
 initContactForm();
 
 if (themeToggle) {

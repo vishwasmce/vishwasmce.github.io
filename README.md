@@ -30,4 +30,4 @@ PORT=4000 node server.js
 
 The theme follows the visitor's system setting until they use the theme toggle; their choice is then saved.
 The contact form opens the visitor's email app using `mailto`.
-3D orbit and pointer-tilt effects run on hover-capable desktop devices and are disabled for touch devices or reduced-motion preferences.
+3D orbit and pointer-tilt effects run on hover-capable desktop devices and are disabled for touch devices or reduced-motion preferences. The glass navigation, scroll-lit About text, skill-chip dock, hero scroll effects, and paused aurora add motion polish without changing the page content.
