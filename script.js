@@ -16,6 +16,7 @@ const sections = Array.from(document.querySelectorAll('main section[id]'));
 
 let currentTheme = getStoredTheme();
 let particles = [];
+let pageBgColor = '';
 let mouseX = window.innerWidth / 2;
 let mouseY = window.innerHeight / 2;
 let particleFrame = null;
@@ -24,10 +25,12 @@ let resizeTimer = null;
 
 function getStoredTheme() {
   try {
-    return localStorage.getItem('vbs-theme') || 'dark';
+    const storedTheme = localStorage.getItem('vbs-theme');
+    if (storedTheme === 'light' || storedTheme === 'dark') return storedTheme;
   } catch {
-    return 'dark';
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   }
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
 
 function storeTheme(theme) {
@@ -71,8 +74,9 @@ function addQueryListener(query, handler) {
   }
 }
 
-function applyTheme(theme) {
+function applyTheme(theme, persist = false) {
   html.setAttribute('data-theme', theme);
+  pageBgColor = getComputedStyle(html).getPropertyValue('--page-bg').trim();
   if (themeIcon) {
     themeIcon.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
   }
@@ -82,7 +86,7 @@ function applyTheme(theme) {
   if (themeColorMeta) {
     themeColorMeta.setAttribute('content', theme === 'dark' ? '#0b1017' : '#f8f5ec');
   }
-  storeTheme(theme);
+  if (persist) storeTheme(theme);
   currentTheme = theme;
 }
 
@@ -170,15 +174,16 @@ function animateHeroText() {
   const heroName = document.querySelector('.hero-name');
   if (!heroName || motionQuery.matches) return;
 
-  const text = heroName.textContent.trim();
-  heroName.innerHTML = '';
+  const target = heroName.querySelector('a') || heroName;
+  const text = target.textContent.trim();
+  target.innerHTML = '';
 
   text.split('').forEach((char, index) => {
     const span = document.createElement('span');
     span.className = 'letter-animate';
     span.textContent = char === ' ' ? '\u00a0' : char;
     span.style.animationDelay = `${index * 0.04}s`;
-    heroName.appendChild(span);
+    target.appendChild(span);
   });
 }
 
@@ -219,7 +224,7 @@ function animateParticles() {
     return;
   }
 
-  ctx.fillStyle = getComputedStyle(html).getPropertyValue('--page-bg').trim();
+  ctx.fillStyle = pageBgColor;
   ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
 
   const isLight = html.getAttribute('data-theme') === 'light';
@@ -414,7 +419,7 @@ initContactForm();
 
 if (themeToggle) {
   themeToggle.addEventListener('click', () => {
-    applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
   });
 }
 
