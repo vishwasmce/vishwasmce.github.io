@@ -153,17 +153,21 @@ function animateCounter(element) {
   const endNumber = parseInt(numberMatch[0], 10);
   const prefix = text.substring(0, numberMatch.index);
   const suffix = text.substring(numberMatch.index + numberMatch[0].length);
-  const increment = Math.max(1, Math.ceil(endNumber / 30));
-  let currentNumber = 0;
+  const duration = 600;
+  const startedAt = performance.now();
 
-  const counter = setInterval(() => {
-    currentNumber += increment;
-    if (currentNumber >= endNumber) {
-      currentNumber = endNumber;
-      clearInterval(counter);
-    }
+  function updateCounter(now) {
+    const progress = Math.min((now - startedAt) / duration, 1);
+    const easedProgress = 1 - Math.pow(1 - progress, 3);
+    const currentNumber = Math.round(endNumber * easedProgress);
     element.textContent = prefix + currentNumber + suffix;
-  }, 30);
+
+    if (progress < 1) {
+      requestAnimationFrame(updateCounter);
+    }
+  }
+
+  requestAnimationFrame(updateCounter);
 }
 
 function animateHeroText() {
@@ -218,6 +222,10 @@ function animateParticles() {
     stopParticles();
     return;
   }
+  if (document.hidden) {
+    particleFrame = null;
+    return;
+  }
 
   ctx.fillStyle = getComputedStyle(html).getPropertyValue('--page-bg').trim();
   ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
@@ -238,13 +246,14 @@ function animateParticles() {
 
     const dx = particle.x - mouseX;
     const dy = particle.y - mouseY;
-    const distance = Math.sqrt(dx * dx + dy * dy);
+    const distanceSq = dx * dx + dy * dy;
+    const distance = Math.sqrt(distanceSq);
     const repulsion = Math.max(0, (180 - distance) / 180);
 
     if (repulsion > 0) {
-      const angle = Math.atan2(dy, dx);
-      particle.vx += Math.cos(angle) * repulsion * 0.025;
-      particle.vy += Math.sin(angle) * repulsion * 0.025;
+      const invDistance = 1 / Math.max(distance, 1);
+      particle.vx += dx * invDistance * repulsion * 0.025;
+      particle.vy += dy * invDistance * repulsion * 0.025;
     }
 
     particle.vx *= 0.985;
@@ -468,4 +477,9 @@ addQueryListener(pointerQuery, startParticles);
 window.addEventListener('load', () => {
   animateHeroText();
   startParticles();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) startParticles();
+  else stopParticles();
 });

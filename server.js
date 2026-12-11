@@ -22,35 +22,63 @@ const mimeTypes = {
   '.ttf': 'font/ttf',
 };
 
-function serveFile(filePath, res) {
+function serveFile(req, filePath, stats, res) {
   const ext = path.extname(filePath).toLowerCase();
   const contentType = mimeTypes[ext] || 'application/octet-stream';
 
-  fs.readFile(filePath, (err, content) => {
-    if (err) {
-      if (err.code === 'ENOENT') {
-        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end('<h1>404 - File Not Found</h1>');
-        return;
-      }
+  if (!stats.isFile()) {
+    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end('<h1>404 - File Not Found</h1>');
+    return;
+  }
 
+  const headers = {
+    'Content-Type': contentType,
+    'Content-Length': stats.size,
+    'Last-Modified': stats.mtime.toUTCString()
+  };
+  const etag = `"${stats.size.toString(16)}-${stats.mtimeMs.toString(16)}"`;
+  headers.ETag = etag;
+
+  if (['.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.ico', '.woff', '.woff2', '.ttf'].includes(ext)) {
+    headers['Cache-Control'] = 'public, max-age=31536000, immutable';
+  } else if (['.html', '.css', '.js'].includes(ext)) {
+    headers['Cache-Control'] = 'no-cache';
+  }
+
+  if (req.headers['if-none-match'] === etag) {
+    res.writeHead(304, headers);
+    res.end();
+    return;
+  }
+
+  res.writeHead(200, headers);
+  if (req.method === 'HEAD') {
+    res.end();
+    return;
+  }
+
+  const stream = fs.createReadStream(filePath);
+  stream.on('error', (err) => {
+    if (!res.headersSent) {
       res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Sorry, check with the site admin for error: ' + err.code + ' ..\n');
-      return;
     }
-
-    const headers = { 'Content-Type': contentType };
-    // Cache images and fonts for 1 day to improve performance
-    if (['.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.ico', '.woff', '.woff2', '.ttf'].includes(ext)) {
-      headers['Cache-Control'] = 'public, max-age=86400';
-    }
-    res.writeHead(200, headers);
-    res.end(content);
+    res.end(`Sorry, check with the site admin for error: ${err.code} ..\n`);
   });
+  stream.pipe(res);
 }
 
 // Create HTTP server
 const server = http.createServer((req, res) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, {
+      'Allow': 'GET, HEAD',
+      'Content-Type': 'text/plain; charset=utf-8'
+    });
+    res.end('Method Not Allowed\n');
+    return;
+  }
+
   let pathname;
 
   try {
@@ -77,15 +105,31 @@ const server = http.createServer((req, res) => {
 
   fs.stat(filePath, (err, stats) => {
     if (err) {
-      serveFile(filePath, res);
+      if (err.code === 'ENOENT') {
+        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end('<h1>404 - File Not Found</h1>');
+        return;
+      }
+
+      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Sorry, check with the site admin for error: ' + err.code + ' ..\n');
       return;
     }
 
     if (stats.isDirectory()) {
       filePath = path.join(filePath, 'index.html');
+      fs.stat(filePath, (indexErr, indexStats) => {
+        if (indexErr) {
+          res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.end('<h1>404 - File Not Found</h1>');
+          return;
+        }
+        serveFile(req, filePath, indexStats, res);
+      });
+      return;
     }
 
-    serveFile(filePath, res);
+    serveFile(req, filePath, stats, res);
   });
 });
 
