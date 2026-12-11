@@ -3,7 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const { exec } = require('child_process');
 
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT || 3000);
+let currentPort = PORT;
 const ROOT_DIR = __dirname;
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -62,6 +63,12 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (path.posix.basename(pathname) === 'server.js' || pathname.split('/').some((segment) => segment.startsWith('.'))) {
+    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end('<h1>404 - File Not Found</h1>');
+    return;
+  }
+
   // Default to index.html for root path
   if (pathname === '/') {
     pathname = '/index.html';
@@ -89,10 +96,20 @@ const server = http.createServer((req, res) => {
   });
 });
 
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.log(`⚠️ Port ${currentPort} is in use, trying port ${currentPort + 1}...`);
+    startServer(currentPort + 1);
+  } else {
+    console.error('Server error:', err);
+  }
+});
+
 // Start server with port conflict handling
 function startServer(port) {
-  server.listen(port, () => {
-    const url = `http://localhost:${port}`;
+  currentPort = port;
+  server.listen(port, '127.0.0.1', () => {
+    const url = `http://127.0.0.1:${port}`;
     console.log(`🚀 Server running at ${url}`);
     console.log(`Press Ctrl+C to stop the server\n`);
 
@@ -120,13 +137,6 @@ function startServer(port) {
         console.log(`Please open ${url} in your browser manually`);
       }
     });
-  }).on('error', (err) => {
-    if (err.code === 'EADDRINUSE') {
-      console.log(`⚠️ Port ${port} is in use, trying port ${port + 1}...`);
-      startServer(port + 1);
-    } else {
-      console.error('Server error:', err);
-    }
   });
 }
 
