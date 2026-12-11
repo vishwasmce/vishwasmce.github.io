@@ -157,17 +157,21 @@ function animateCounter(element) {
   const endNumber = parseInt(numberMatch[0], 10);
   const prefix = text.substring(0, numberMatch.index);
   const suffix = text.substring(numberMatch.index + numberMatch[0].length);
-  const increment = Math.max(1, Math.ceil(endNumber / 30));
-  let currentNumber = 0;
+  const duration = 600;
+  const startedAt = performance.now();
 
-  const counter = setInterval(() => {
-    currentNumber += increment;
-    if (currentNumber >= endNumber) {
-      currentNumber = endNumber;
-      clearInterval(counter);
-    }
+  function updateCounter(now) {
+    const progress = Math.min((now - startedAt) / duration, 1);
+    const easedProgress = 1 - Math.pow(1 - progress, 3);
+    const currentNumber = Math.round(endNumber * easedProgress);
     element.textContent = prefix + currentNumber + suffix;
-  }, 30);
+
+    if (progress < 1) {
+      requestAnimationFrame(updateCounter);
+    }
+  }
+
+  requestAnimationFrame(updateCounter);
 }
 
 function animateHeroText() {
@@ -223,6 +227,10 @@ function animateParticles() {
     stopParticles();
     return;
   }
+  if (document.hidden) {
+    particleFrame = null;
+    return;
+  }
 
   ctx.fillStyle = pageBgColor;
   ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
@@ -243,13 +251,14 @@ function animateParticles() {
 
     const dx = particle.x - mouseX;
     const dy = particle.y - mouseY;
-    const distance = Math.sqrt(dx * dx + dy * dy);
+    const distanceSq = dx * dx + dy * dy;
+    const distance = Math.sqrt(distanceSq);
     const repulsion = Math.max(0, (180 - distance) / 180);
 
     if (repulsion > 0) {
-      const angle = Math.atan2(dy, dx);
-      particle.vx += Math.cos(angle) * repulsion * 0.025;
-      particle.vy += Math.sin(angle) * repulsion * 0.025;
+      const invDistance = 1 / Math.max(distance, 1);
+      particle.vx += dx * invDistance * repulsion * 0.025;
+      particle.vy += dy * invDistance * repulsion * 0.025;
     }
 
     particle.vx *= 0.985;
@@ -340,6 +349,7 @@ function initAboutWordLighting() {
   const paragraphs = document.querySelectorAll('.about-text p');
   if (!paragraphs.length) return;
 
+  const words = [];
   paragraphs.forEach((paragraph) => {
     const parts = paragraph.textContent.split(/(\s+)/);
     const fragment = document.createDocumentFragment();
@@ -352,24 +362,37 @@ function initAboutWordLighting() {
       word.className = 'about-word';
       word.textContent = part;
       fragment.appendChild(word);
+      words.push(word);
     });
     paragraph.replaceChildren(fragment);
   });
 
   html.classList.add('word-lighting-enabled');
+  let wordPositions = [];
+  const refreshWordPositions = () => {
+    wordPositions = words.map((word) => {
+      const rect = word.getBoundingClientRect();
+      return { word, top: rect.top + window.scrollY };
+    });
+  };
+  refreshWordPositions();
   let frame = null;
   const update = () => {
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = null;
       const lightLine = window.innerHeight * 0.52;
-      document.querySelectorAll('.about-word').forEach((word) => {
-        word.classList.toggle('is-lit', word.getBoundingClientRect().top <= lightLine);
+      const viewportLightLine = window.scrollY + lightLine;
+      wordPositions.forEach(({ word, top }) => {
+        word.classList.toggle('is-lit', top <= viewportLightLine);
       });
     });
   };
   window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update, { passive: true });
+  window.addEventListener('resize', () => {
+    refreshWordPositions();
+    update();
+  }, { passive: true });
   update();
 }
 
@@ -379,6 +402,20 @@ function initTechDock() {
   if (!grid) return;
 
   const chips = Array.from(grid.querySelectorAll('.tech-chip'));
+  let chipRects = [];
+  const refreshChipRects = () => {
+    chipRects = chips.map((chip) => {
+      const rect = chip.getBoundingClientRect();
+      return {
+        chip,
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height
+      };
+    });
+  };
+  refreshChipRects();
   let pointerX = 0;
   let pointerY = 0;
   let frame = null;
@@ -394,10 +431,9 @@ function initTechDock() {
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = null;
-      chips.forEach((chip) => {
-        const rect = chip.getBoundingClientRect();
-        const dx = pointerX - (rect.left + rect.width / 2);
-        const dy = pointerY - (rect.top + rect.height / 2);
+      chipRects.forEach(({ chip, left, top, width, height }) => {
+        const dx = pointerX - (left + width / 2);
+        const dy = pointerY - (top + height / 2);
         const distance = Math.hypot(dx, dy);
         const proximity = Math.max(0, 1 - distance / 140);
         const scale = 1 + proximity * proximity * 0.35;
@@ -407,6 +443,7 @@ function initTechDock() {
   }, { passive: true });
   grid.addEventListener('mouseleave', reset);
   window.addEventListener('blur', reset);
+  window.addEventListener('resize', refreshChipRects, { passive: true });
 }
 
 function initHeroAurora() {
@@ -439,9 +476,8 @@ function initSectionObserver() {
 
       if (entry.target.classList.contains('timeline-item')) {
         const items = document.querySelectorAll('.timeline-item');
-        items.forEach((item, index) => {
-          setTimeout(() => item.classList.add('visible'), index * 70);
-        });
+        const index = Array.prototype.indexOf.call(items, entry.target);
+        setTimeout(() => entry.target.classList.add('visible'), Math.max(index, 0) * 70);
       }
 
       animateSkillBars(entry.target);
@@ -689,4 +725,9 @@ addQueryListener(pointerQuery, startParticles);
 window.addEventListener('load', () => {
   animateHeroText();
   startParticles();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) startParticles();
+  else stopParticles();
 });
