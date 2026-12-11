@@ -5,29 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="description" content="Portfolio of Vishwas BS, an IT operations and application support professional focused on Azure, observability, service management, and enterprise support excellence." />
   <meta name="author" content="Vishwas BS" />
-  <meta name="theme-color" content="#0d0e12" />
+  <meta name="theme-color" content="#0b1017" />
   <meta name="color-scheme" content="dark light" />
+  <script>
+    try {
+      const storedTheme = localStorage.getItem('vbs-theme');
+      document.documentElement.dataset.theme = storedTheme === 'light' || storedTheme === 'dark'
+        ? storedTheme
+        : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    } catch {
+      document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+  </script>
+  <noscript>
+    <style>
+      .reveal, .timeline-item {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    </style>
+  </noscript>
   <link rel="canonical" href="https://vishwasmce.github.io/" />
-  <link rel="icon" href="profile-photo-600.png" type="image/png" />
-  <link rel="apple-touch-icon" href="profile-photo-600.png" />
+  <link rel="icon" href="favicon-64.png" type="image/png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preload" href="profile-photo-600.webp" as="image" type="image/webp" fetchpriority="high" />
 
   <meta property="og:type" content="profile" />
   <meta property="og:title" content="Vishwas BS - IT Operations &amp; Azure Support" />
   <meta property="og:description" content="IT operations and application support professional with 5+ years of experience across Azure, hybrid, and on-premises environments." />
   <meta property="og:url" content="https://vishwasmce.github.io/" />
   <meta property="og:image" content="https://vishwasmce.github.io/profile-photo-600.png" />
+  <meta property="og:image:width" content="600" />
+  <meta property="og:image:height" content="438" />
+  <meta property="og:image:alt" content="Portrait of Vishwas BS in a navy waistcoat" />
   <meta property="og:site_name" content="Vishwas BS Portfolio" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Vishwas BS - IT Operations &amp; Azure Support" />
   <meta name="twitter:description" content="Azure, application support, service management, and incident operations portfolio for Vishwas BS." />
   <meta name="twitter:image" content="https://vishwasmce.github.io/profile-photo-600.png" />
+  <meta name="twitter:image:alt" content="Portrait of Vishwas BS in a navy waistcoat" />
 
   <title>Vishwas BS | IT Operations &amp; Azure Support</title>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&amp;family=DM+Sans:wght@300;400;500;600&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&amp;family=DM+Sans:wght@300;400;500;600&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer"/>
 
@@ -41,7 +64,11 @@
     "url": "https://vishwasmce.github.io/",
     "image": "https://vishwasmce.github.io/profile-photo-600.png",
     "jobTitle": "IT Operations | Application Support | Azure | Service Management",
-    "email": "mailto:vishwasshivarudrappa1997@gmail.com",
+    "worksFor": {
+      "@type": "Organization",
+      "name": "Sphera"
+    },
+    "email": "mailto:vishwasmtc27@gmail.com",
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Stuttgart",
@@ -92,6 +119,7 @@
     <a href="#hero" class="nav-logo">VBS.</a>
 
     <ul class="nav-links">
+      <li class="nav-highlight" aria-hidden="true"></li>
       <li><a href="#about">About</a></li>
       <li><a href="#experience">Experience</a></li>
       <li><a href="#impact">Impact</a></li>
@@ -113,7 +141,7 @@
 </nav>
 
 <!-- Mobile menu -->
-<div class="mobile-menu" id="mobileMenu" hidden aria-label="Mobile navigation">
+<div class="mobile-menu" id="mobileMenu" role="navigation" hidden aria-label="Mobile navigation">
   <a href="#about">About</a>
   <a href="#experience">Experience</a>
   <a href="#impact">Impact</a>
@@ -129,6 +157,7 @@
 <main id="main" tabindex="-1">
 
 <section id="hero">
+  <div class="hero-aurora is-paused" aria-hidden="true"></div>
   <div class="container">
     <div class="hero-grid">
 
@@ -139,13 +168,11 @@
         </div>
 
         <h1 class="display-xl hero-name text-depth-3d">
-          <a href="https://www.linkedin.com/in/vishwasmtc/" target="_blank" rel="noopener noreferrer" aria-label="Visit LinkedIn profile">Vishwas BS</a>
+          <a href="https://www.linkedin.com/in/vishwasmtc/" target="_blank" rel="noopener noreferrer" aria-label="Vishwas BS, opens LinkedIn profile in a new tab">Vishwas BS</a>
         </h1>
 
         <p class="hero-tagline">
-          IT operations and application support professional with 5+ years of experience supporting enterprise applications across Azure,
-          hybrid, and on-premises environments. Skilled in service transition, production support, operational readiness, incident and change
-          coordination, root-cause analysis, observability, automation, and governance.
+          Supporting enterprise applications across Azure, hybrid, and on-premises environments for 5+ years: incident and change coordination, root-cause analysis, observability, and automation.
         </p>
 
         <div class="hero-meta">
@@ -164,7 +191,7 @@
         </div>
 
         <div class="hero-btns">
-          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=vishwasshivarudrappa1997@gmail.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary" aria-label="Open Gmail to send email">
+          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=vishwasmtc27@gmail.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary" aria-label="Open Gmail to send email">
             <i class="fa-solid fa-envelope"></i> Contact Me
           </a>
           <a href="#impact" class="btn btn-outline">
@@ -178,13 +205,26 @@
 
       <!-- Profile Photo -->
       <div class="hero-photo-wrap">
-        <div class="hero-photo-ring">
-          <picture>
-            <img class="hero-photo" id="profileImg" src="profile-photo-600.png" alt="Portrait of Vishwas BS" width="300" height="300" loading="eager" fetchpriority="high" decoding="async" />
-          </picture>
-          <div class="hero-photo-badge">
-            <i class="fa-solid fa-briefcase"></i>
-            &nbsp;Azure 7x Certified
+        <div class="hero-stage">
+          <div class="hero-photo-ring">
+            <picture>
+              <source srcset="profile-photo-600.webp" type="image/webp">
+              <img class="hero-photo" id="profileImg" src="profile-photo-600.png" alt="Portrait of Vishwas BS" width="300" height="300" loading="eager" fetchpriority="high" decoding="async" />
+            </picture>
+            <div class="hero-orbit is-paused" aria-hidden="true">
+              <div class="hero-orbit-track">
+                <div class="hero-orbit-item" style="--i: 0"><div class="hero-orbit-chip">Azure</div></div>
+                <div class="hero-orbit-item" style="--i: 1"><div class="hero-orbit-chip">Kubernetes</div></div>
+                <div class="hero-orbit-item" style="--i: 2"><div class="hero-orbit-chip">Terraform</div></div>
+                <div class="hero-orbit-item" style="--i: 3"><div class="hero-orbit-chip">Splunk</div></div>
+                <div class="hero-orbit-item" style="--i: 4"><div class="hero-orbit-chip">KQL</div></div>
+                <div class="hero-orbit-item" style="--i: 5"><div class="hero-orbit-chip">ITIL</div></div>
+              </div>
+            </div>
+            <div class="hero-photo-badge">
+              <i class="fa-solid fa-briefcase"></i>
+              &nbsp;Microsoft Certified
+            </div>
           </div>
         </div>
       </div>
@@ -225,8 +265,8 @@
           consistent operational quality across processes. I also coordinate cross-functional remediation activities and help maintain reliable service ownership.
         </p>
         <p>
-          Currently, I am a Working Student in Digital Business Solutions at MANN+HUMMEL while pursuing an M.Sc. in Information Technology at
-          the University of Stuttgart and an M.Tech in Cloud Computing at BITS Pilani.
+          I am currently a Working Student in IT Operations at Sphera, supporting enterprise applications and global IT operations. I also hold
+          an M.Tech in Cloud Computing from BITS Pilani and am pursuing an M.Sc. in Information Technology at the University of Stuttgart.
         </p>
       </div>
 
@@ -239,8 +279,8 @@
         </div>
         <div class="stat-card card-3d depth-shadow glow-pulse-3d">
           <div class="card-3d-inner">
-            <div class="stat-number">7×</div>
-            <div class="stat-label">Microsoft Azure Certified</div>
+            <div class="stat-number">4</div>
+            <div class="stat-label">Microsoft Certified Credentials</div>
           </div>
         </div>
         <div class="stat-card card-3d depth-shadow glow-pulse-3d">
@@ -271,6 +311,29 @@
     <h2 class="section-title reveal">Work Experience</h2>
 
     <div class="timeline">
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card card-3d depth-shadow interactive-3d">
+          <div class="exp-header">
+            <span class="exp-role">Working Student – IT Operations</span>
+            <span class="exp-period">Dec 2026 – Present</span>
+          </div>
+          <div class="exp-company"><i class="fa-solid fa-building"></i>&nbsp; Sphera · Leinfelden-Echterdingen, Germany</div>
+          <p class="exp-desc">
+            Supporting daily IT operations and enterprise applications across global teams, with incident and service management through Jira,
+            identity and access administration across Okta, Active Directory and Microsoft Entra ID, and technical support for Microsoft 365,
+            Workday, Salesforce and endpoint operations. Creating SOPs and knowledge articles while improving operational processes and automation.
+          </p>
+          <div class="exp-tags">
+            <span class="exp-tag">Jira Service Management</span>
+            <span class="exp-tag">Okta</span>
+            <span class="exp-tag">Microsoft Entra ID</span>
+            <span class="exp-tag">ITIL</span>
+            <span class="exp-tag">Workday</span>
+          </div>
+        </div>
+      </div>
 
       <div class="timeline-item">
         <div class="timeline-dot"></div>
@@ -453,19 +516,19 @@
         <p class="skill-group-title">Cloud &amp; Infrastructure</p>
         <div class="skill-item">
           <div class="skill-header"><span>Microsoft Azure</span><span class="skill-pct">Advanced</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="95"></div></div>
+          <div class="skill-bar" aria-hidden="true"><div class="skill-fill" data-width="95"></div></div>
         </div>
         <div class="skill-item">
           <div class="skill-header"><span>Azure DevOps / CI/CD</span><span class="skill-pct">Professional</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="88"></div></div>
+          <div class="skill-bar" aria-hidden="true"><div class="skill-fill" data-width="88"></div></div>
         </div>
         <div class="skill-item">
           <div class="skill-header"><span>Terraform / ARM / IaC</span><span class="skill-pct">Professional</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="82"></div></div>
+          <div class="skill-bar" aria-hidden="true"><div class="skill-fill" data-width="82"></div></div>
         </div>
         <div class="skill-item">
           <div class="skill-header"><span>Kubernetes (AKS)</span><span class="skill-pct">Working</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="78"></div></div>
+          <div class="skill-bar" aria-hidden="true"><div class="skill-fill" data-width="78"></div></div>
         </div>
       </div>
 
@@ -473,19 +536,19 @@
         <p class="skill-group-title">Monitoring &amp; Observability</p>
         <div class="skill-item">
           <div class="skill-header"><span>Splunk / Dynatrace</span><span class="skill-pct">Professional</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="90"></div></div>
+          <div class="skill-bar" aria-hidden="true"><div class="skill-fill" data-width="90"></div></div>
         </div>
         <div class="skill-item">
           <div class="skill-header"><span>Azure Monitor / Log Analytics</span><span class="skill-pct">Advanced</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="92"></div></div>
+          <div class="skill-bar" aria-hidden="true"><div class="skill-fill" data-width="92"></div></div>
         </div>
         <div class="skill-item">
           <div class="skill-header"><span>Application Insights</span><span class="skill-pct">Professional</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="88"></div></div>
+          <div class="skill-bar" aria-hidden="true"><div class="skill-fill" data-width="88"></div></div>
         </div>
         <div class="skill-item">
           <div class="skill-header"><span>Kusto Query Language (KQL)</span><span class="skill-pct">Professional</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="85"></div></div>
+          <div class="skill-bar" aria-hidden="true"><div class="skill-fill" data-width="85"></div></div>
         </div>
       </div>
 
@@ -493,15 +556,15 @@
         <p class="skill-group-title">Automation &amp; Scripting</p>
         <div class="skill-item">
           <div class="skill-header"><span>PowerShell</span><span class="skill-pct">Professional</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="88"></div></div>
+          <div class="skill-bar" aria-hidden="true"><div class="skill-fill" data-width="88"></div></div>
         </div>
         <div class="skill-item">
           <div class="skill-header"><span>Azure CLI / Bash</span><span class="skill-pct">Professional</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="84"></div></div>
+          <div class="skill-bar" aria-hidden="true"><div class="skill-fill" data-width="84"></div></div>
         </div>
         <div class="skill-item">
           <div class="skill-header"><span>Python (Scripting)</span><span class="skill-pct">Working</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="72"></div></div>
+          <div class="skill-bar" aria-hidden="true"><div class="skill-fill" data-width="72"></div></div>
         </div>
       </div>
 
@@ -509,15 +572,15 @@
         <p class="skill-group-title">Frameworks &amp; Processes</p>
         <div class="skill-item">
           <div class="skill-header"><span>ITIL / ITSM</span><span class="skill-pct">Advanced</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="93"></div></div>
+          <div class="skill-bar" aria-hidden="true"><div class="skill-fill" data-width="93"></div></div>
         </div>
         <div class="skill-item">
           <div class="skill-header"><span>Incident &amp; Problem Management</span><span class="skill-pct">Advanced</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="90"></div></div>
+          <div class="skill-bar" aria-hidden="true"><div class="skill-fill" data-width="90"></div></div>
         </div>
         <div class="skill-item">
           <div class="skill-header"><span>GDPR / ISO / SOX Compliance</span><span class="skill-pct">Professional</span></div>
-          <div class="skill-bar"><div class="skill-fill" data-width="86"></div></div>
+          <div class="skill-bar" aria-hidden="true"><div class="skill-fill" data-width="86"></div></div>
         </div>
       </div>
     </div>
@@ -536,6 +599,9 @@
       <div class="tech-chip"><i class="fa-solid fa-network-wired"></i> Networking / VPN</div>
       <div class="tech-chip"><i class="fa-solid fa-lock"></i> AppViewX</div>
       <div class="tech-chip"><i class="fa-solid fa-cloud"></i> Hybrid Cloud</div>
+      <div class="tech-chip"><i class="fa-solid fa-ticket"></i> Jira Service Management</div>
+      <div class="tech-chip"><i class="fa-solid fa-id-card"></i> Okta / Entra ID</div>
+      <div class="tech-chip"><i class="fa-solid fa-users"></i> Workday / Salesforce</div>
     </div>
   </div>
 </section>
@@ -613,16 +679,23 @@
           <div class="cert-issuer">Microsoft</div>
         </div>
       </div>
+      <div class="cert-card card-3d depth-shadow interactive-3d">
+        <div class="cert-icon"><i class="fa-solid fa-language"></i></div>
+        <div>
+          <div class="cert-name">International English Language Testing System</div>
+          <div class="cert-issuer">IELTS</div>
+        </div>
+      </div>
     </div>
 
     <!-- Awards -->
     <p class="section-label reveal section-label-spaced">// Recognition</p>
     <div class="awards-row reveal">
-      <div class="award-pill"><i class="fa-solid fa-medal"></i> Deutschlandstipendium Scholar</div>
       <div class="award-pill"><i class="fa-solid fa-trophy"></i> Best Outgoing Student, Malnad College of Engineering (2019-2020)</div>
       <div class="award-pill"><i class="fa-solid fa-star"></i> Falcon Award</div>
       <div class="award-pill"><i class="fa-solid fa-award"></i> Best Team Award</div>
       <div class="award-pill"><i class="fa-solid fa-shield-halved"></i> Xcelerate Warrior</div>
+      <div class="award-pill"><i class="fa-solid fa-medal"></i> Fresco Play Miles Award</div>
     </div>
 
     <p class="section-label reveal section-label-spaced">// Languages</p>
@@ -652,11 +725,11 @@
           application support, Azure operations, and digital transformation work.
         </p>
         <div class="contact-items">
-          <a class="contact-item contact-item-link" href="https://mail.google.com/mail/?view=cm&fs=1&to=vishwasshivarudrappa1997@gmail.com" target="_blank" rel="noopener noreferrer">
+          <a class="contact-item contact-item-link" href="https://mail.google.com/mail/?view=cm&fs=1&to=vishwasmtc27@gmail.com" target="_blank" rel="noopener noreferrer">
             <div class="contact-item-icon"><i class="fa-solid fa-envelope"></i></div>
             <div>
               <div class="contact-item-label">Email</div>
-              <div class="contact-item-value">vishwasshivarudrappa1997@gmail.com</div>
+              <div class="contact-item-value">vishwasmtc27@gmail.com</div>
             </div>
           </a>
           <a class="contact-item contact-item-link" href="tel:+4915511318710">
@@ -722,7 +795,7 @@
       <a href="https://www.linkedin.com/in/vishwasmtc/" target="_blank" rel="noopener noreferrer" class="social-link" title="LinkedIn" aria-label="LinkedIn">
         <i class="fa-brands fa-linkedin-in"></i>
       </a>
-      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=vishwasshivarudrappa1997@gmail.com" target="_blank" rel="noopener noreferrer" class="social-link" title="Email" aria-label="Email">
+      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=vishwasmtc27@gmail.com" target="_blank" rel="noopener noreferrer" class="social-link" title="Email" aria-label="Email">
         <i class="fa-solid fa-envelope"></i>
       </a>
       <a href="tel:+4915511318710" class="social-link" title="Phone" aria-label="Phone">
