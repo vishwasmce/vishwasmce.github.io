@@ -51,8 +51,8 @@
   --hero-glow-c: rgba(107,121,196,0.09);
   --border:      rgba(0,0,0,0.08);
   --text:        #1a1710;
-  --text-muted:  #7a7570;
-  --accent:      #b8922a;
+  --text-muted:  #6f6860;
+  --accent:      #80600e;
   --accent2:     #2f8f83;
   --accent-glow: rgba(184,146,42,0.15);
   --card-bg:     rgba(245,243,238,0.9);
@@ -834,22 +834,6 @@ nav:hover {
   display: flex; justify-content: space-between;
   font-size: 0.88rem; margin-bottom: 8px;
 }
-.skill-pct { color: var(--accent); font-family: 'DM Mono', monospace; font-size: 0.8rem; }
-
-.skill-bar {
-  height: 5px;
-  background: var(--bg3);
-  border-radius: 4px;
-  overflow: hidden;
-}
-.skill-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
-  border-radius: 4px;
-  width: 0%;
-  transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 /* Tech icons grid */
 .tech-grid {
   display: flex; flex-wrap: wrap; gap: 12px;
@@ -1530,14 +1514,6 @@ footer {
     font-size: 0.82rem;
   }
 
-  .skill-pct {
-    font-size: 0.75rem;
-  }
-
-  .skill-bar {
-    height: 4px;
-  }
-
   .nav-inner {
     padding: 0 16px;
     height: 56px;
@@ -2154,21 +2130,6 @@ section {
   cursor: wait;
   opacity: 0.72;
   transform: none;
-}
-
-/* Skill bars 3D effect */
-.skill-bar {
-  perspective: 1000px;
-}
-
-.skill-fill {
-  transform-style: preserve-3d;
-  transform: rotateY(0deg);
-  transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.skill-fill:hover {
-  transform: rotateY(5deg);
 }
 
 /* Depth shadow */
