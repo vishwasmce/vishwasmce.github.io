@@ -134,12 +134,6 @@ function toggleMobileMenu() {
   openMobileMenu();
 }
 
-function animateSkillBars(scope) {
-  scope.querySelectorAll('.skill-fill').forEach((bar) => {
-    bar.style.width = `${bar.dataset.width}%`;
-  });
-}
-
 function animateCounter(element) {
   if (element.classList.contains('counter-animated')) return;
 
@@ -194,13 +188,13 @@ function animateHeroText() {
 function setupCanvas() {
   if (!ctx || !canvas || !canUseAmbientMotion()) return;
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   canvas.hidden = false;
   canvas.width = Math.floor(window.innerWidth * dpr);
   canvas.height = Math.floor(window.innerHeight * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const particleCount = window.innerWidth < 1024 ? 36 : 56;
+  const particleCount = window.innerWidth < 1024 ? 24 : 36;
   particles = Array.from({ length: particleCount }, () => ({
     x: Math.random() * window.innerWidth,
     y: Math.random() * window.innerHeight,
@@ -463,8 +457,6 @@ function initHeroAurora() {
 function initSectionObserver() {
   if (!('IntersectionObserver' in window)) {
     document.querySelectorAll('.reveal, .timeline-item').forEach((element) => element.classList.add('visible'));
-    const skills = document.getElementById('skills');
-    if (skills) animateSkillBars(skills);
     return;
   }
 
@@ -480,7 +472,6 @@ function initSectionObserver() {
         setTimeout(() => entry.target.classList.add('visible'), Math.max(index, 0) * 70);
       }
 
-      animateSkillBars(entry.target);
       revealObserver.unobserve(entry.target);
     });
   }, { threshold: 0.15 });
@@ -644,7 +635,7 @@ function initContactForm() {
 
     const subject = encodeURIComponent(`Portfolio Contact from ${name}`);
     const body = encodeURIComponent(`${message}\n\nFrom: ${email}`);
-    window.location.href = `mailto:vishwasmtc27@gmail.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:vishwasshivarudrappa1997@gmail.com?subject=${subject}&body=${body}`;
 
     setTimeout(() => {
       contactForm.reset();
